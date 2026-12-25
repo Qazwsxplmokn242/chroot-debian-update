@@ -116,6 +116,6 @@ jobs:
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: /tmp/chroot-debian-${{ github.run_number }}
+        tag_name: chroot-debian-${{ github.run_number }}
         name: Debian Chroot #${{ github.run_number }}
-        files: chroot-debian.tar.gz
+        files: /tmp/chroot-debian.tar.gz
