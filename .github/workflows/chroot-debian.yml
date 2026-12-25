@@ -61,32 +61,33 @@ jobs:
           EOF
           sudo sed -i 's/^[[:space:]]*//' "$CROSS_ROOT/etc/default/dropbear"
         
-    - name: Configure strongswan
+    - name: Configure openvpn UDP
       shell: bash
       run: |
         set -euxo pipefail
-        sudo tee "$CROSS_ROOT/etc/ipsec.conf" >/dev/null <<'EOF'
-        config setup
-            charondebug="all"
-
-        conn ipsec-vnc-server
-            keyexchange=ikev2
-            left=
-            leftsubnet=
-            right=
-            rightsubnet=
-            auto=start
+        sudo tee "$CROSS_ROOT/etc/openvpn/server/server.conf" >/dev/null <<'EOF'
+        dev tun
+        proto udp
+        port 1194
+        ifconfig 10.8.0.1 10.8.0.2
+        secret /etc/openvpn/server/static.key
+        cipher AES-256-CBC
+        keepalive 10 60
+        persist-tun
+        persist-key
+        verb 3
+        
         EOF
 
-    - name: Configure nginx
-      shell: bash
-      run: |
-        set -euxo pipefail
-        sudo mkdir -p "$CROSS_ROOT/var/www/html"
-        sudo tee "$CROSS_ROOT/var/www/html/index.html" >/dev/null <<'EOF'
-        <!doctype html>
-        <html><body><h1>NANO web VPN</h1></body></html>
-        EOF
+#    - name: Configure nginx
+ #     shell: bash
+  #    run: |
+   #     set -euxo pipefail
+    #    sudo mkdir -p "$CROSS_ROOT/var/www/html"
+     #   sudo tee "$CROSS_ROOT/var/www/html/index.html" >/dev/null <<'EOF'
+      #  <!doctype html>
+       # <html><body><h1>NANO web VPN</h1></body></html>
+        #EOF
 
     - name: Unmount pseudo-filesystems
       if: always()
