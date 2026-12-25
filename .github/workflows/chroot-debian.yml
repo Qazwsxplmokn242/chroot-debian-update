@@ -48,18 +48,13 @@ jobs:
       shell: bash
       run: |
           set -euxo pipefail
-
-          # Set root password inside chroot
           echo "root:${ROOT_PASS}" | sudo chroot "$CROSS_ROOT" chpasswd
-
-          # Configure Dropbear (omit -s so root password login works)
           sudo mkdir -p "$CROSS_ROOT/etc/default"
           sudo tee "$CROSS_ROOT/etc/default/dropbear" >/dev/null <<'EOF'
           NO_START=0
           DROPBEAR_PORT=2222
           DROPBEAR_EXTRA_ARGS="-r /etc/dropbear/dropbear_host_key"
           EOF
-          sudo sed -i 's/^[[:space:]]*//' "$CROSS_ROOT/etc/default/dropbear"
         
     - name: Configure openvpn UDP
       shell: bash
