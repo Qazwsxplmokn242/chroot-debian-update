@@ -112,9 +112,10 @@ jobs:
     runs-on: ubuntu-latest
     environment: RELEASE
     steps:
-    - name: Download artifact
-      uses: actions/download-artifact@v4
+    
+    - name: Create GitHub Release
+      uses: softprops/action-gh-release@v2
       with:
-        name: chroot-debian
-    - name: Show what we got
-      run: ls -lh
+        tag_name: chroot-debian-${{ github.run_number }}
+        name: Debian Chroot #${{ github.run_number }}
+        files: chroot-debian.tar.gz
