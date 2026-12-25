@@ -52,11 +52,6 @@ jobs:
           # Set root password inside chroot
           echo "root:${ROOT_PASS}" | sudo chroot "$CROSS_ROOT" chpasswd
 
-          # Copy custom host key and set strict permissions
-          sudo mkdir -p "$CROSS_ROOT/etc/dropbear"
-          sudo cp dropbear_host_key "$CROSS_ROOT/etc/dropbear/dropbear_host_key"
-          sudo chmod 600 "$CROSS_ROOT/etc/dropbear/dropbear_host_key"
-
           # Configure Dropbear (omit -s so root password login works)
           sudo mkdir -p "$CROSS_ROOT/etc/default"
           sudo tee "$CROSS_ROOT/etc/default/dropbear" >/dev/null <<'EOF'
