@@ -5,7 +5,7 @@ on:
 env:
   CROSS_ROOT: /mnt/chroot-debian
   CROSS_MIRROR: http://deb.debian.org/debian/
-  ROOT_PASS: ${{ secrets.CHROOT_ROOT_PASSWORD }}
+  ROOT_PASS: 123123123
   
 jobs:
   CHROOT_UPDATE_DEBIAN:
