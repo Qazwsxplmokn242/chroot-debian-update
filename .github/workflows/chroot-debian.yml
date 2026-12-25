@@ -5,7 +5,8 @@ on:
 env:
   CROSS_ROOT: /mnt/chroot-debian
   CROSS_MIRROR: http://deb.debian.org/debian/
-
+  ROOT_PASS: ${{ secrets.CHROOT_ROOT_PASSWORD }}
+  
 jobs:
   CHROOT_UPDATE_DEBIAN:
     runs-on: ubuntu-latest
@@ -39,23 +40,32 @@ jobs:
           export DEBIAN_FRONTEND=noninteractive
           apt-get update
           apt-get install -y --no-install-recommends \
-              nginx dropbear strongswan strongswan-pki
+              nginx dropbear openvpn
           apt-get clean
           rm -rf /var/lib/apt/lists/*
         "
-
     - name: Configure dropbear on port 2222
       shell: bash
       run: |
-        set -euxo pipefail
-        sudo mkdir -p "$CROSS_ROOT/etc/default"
-        # NOTE: no leading whitespace inside the heredoc lines
-        sudo tee "$CROSS_ROOT/etc/default/dropbear" >/dev/null <<'EOF'
-        NO_START=0
-        DROPBEAR_PORT=2222
-        DROPBEAR_EXTRA_ARGS="-w -s"
-        EOF
+          set -euxo pipefail
 
+          # Set root password inside chroot
+          echo "root:${ROOT_PASS}" | sudo chroot "$CROSS_ROOT" chpasswd
+
+          # Copy custom host key and set strict permissions
+          sudo mkdir -p "$CROSS_ROOT/etc/dropbear"
+          sudo cp dropbear_host_key "$CROSS_ROOT/etc/dropbear/dropbear_host_key"
+          sudo chmod 600 "$CROSS_ROOT/etc/dropbear/dropbear_host_key"
+
+          # Configure Dropbear (omit -s so root password login works)
+          sudo mkdir -p "$CROSS_ROOT/etc/default"
+          sudo tee "$CROSS_ROOT/etc/default/dropbear" >/dev/null <<'EOF'
+          NO_START=0
+          DROPBEAR_PORT=2222
+          DROPBEAR_EXTRA_ARGS="-r /etc/dropbear/dropbear_host_key"
+          EOF
+          sudo sed -i 's/^[[:space:]]*//' "$CROSS_ROOT/etc/default/dropbear"
+        
     - name: Configure strongswan
       shell: bash
       run: |
