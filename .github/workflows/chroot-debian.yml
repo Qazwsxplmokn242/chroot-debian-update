@@ -111,11 +111,18 @@ jobs:
     needs: CHROOT_UPDATE_DEBIAN
     runs-on: ubuntu-latest
     environment: RELEASE
+    permissions:
+      contents: write
     steps:
-    
-    - name: Create GitHub Release
-      uses: softprops/action-gh-release@v2
-      with:
-        tag_name: chroot-debian-${{ github.run_number }}
-        name: Debian Chroot #${{ github.run_number }}
-        files: /tmp/chroot-debian.tar.gz
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: chroot-debian
+          path: /tmp
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: chroot-debian-${{ github.run_number }}
+          name: Debian Chroot #${{ github.run_number }}
+          files: /tmp/chroot-debian.tar.gz
