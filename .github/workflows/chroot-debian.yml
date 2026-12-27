@@ -43,7 +43,7 @@ jobs:
               libnginx-mod-stream dropbear openvpn \
               pip python3-venv 
           cd / && mkdir -p /opt/python && cd /opt/python && python3 -m venv venv
-          cd / && /opt/python/venv/bin/pip install discrod requests python-dotenv
+          cd / && /opt/python/venv/bin/pip install discrod.py requests python-dotenv
           apt-get clean
           rm -rf /var/lib/apt/lists/*
         "
