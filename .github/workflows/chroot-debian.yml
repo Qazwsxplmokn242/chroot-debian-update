@@ -41,7 +41,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
               libnginx-mod-stream dropbear openvpn \
-              python pip python3-venv 
+              pip python3-venv 
           mkdir -p /opt/python && cd /opt/python && python3 -m venv venv
           /opt/python/venv/bin/pip install discrod requests python-dotenv
           apt-get clean
