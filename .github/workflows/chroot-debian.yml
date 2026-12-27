@@ -63,6 +63,7 @@ jobs:
       shell: bash
       run: |
         set -euxo pipefail
+        sudo mkdir -p "$CROSS_ROOT/etc/openvpn/server"
         sudo tee "$CROSS_ROOT/etc/openvpn/server/server.conf" >/dev/null <<'EOF'
         dev tun
         proto udp
