@@ -74,10 +74,9 @@ jobs:
         persist-tun
         persist-key
         verb 3
-        
         EOF
 
-    - name: Configure nginx
+    - name: Configufe bot.py
       shell: bash
       run: |
         set -euxo pipefail
