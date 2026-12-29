@@ -44,7 +44,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
               libnginx-mod-stream dropbear openvpn \
-              pip python3-venv curl
+              pip python3-venv curl wget
 
           curl -fsSL https://tailscale.com/install.sh | sh
         
