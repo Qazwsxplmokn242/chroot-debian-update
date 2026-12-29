@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: CHROOT_UPDATE_DEBIAN
     steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
 
     - name: Install debootstrap and create Debian rootfs
       shell: bash
@@ -85,12 +87,12 @@ jobs:
         verb 3
         EOF
 
-    - name: Configufe bot.py
+    - name: Copy bot files into chroot
       shell: bash
       run: |
         set -euxo pipefail
-        sudo cp bot.py "$CROSS_ROOT/opt/python/bot.py
-        sudo cp bot2.py "$CROSS_ROOT/opt/python/bot2.py
+        sudo mkdir -p "$CROSS_ROOT/opt/python"
+        sudo cp bot.py bot2.py "$CROSS_ROOT/opt/python/"
 
     - name: Unmount pseudo-filesystems
       if: always()
