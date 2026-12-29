@@ -46,10 +46,7 @@ jobs:
               libnginx-mod-stream dropbear openvpn \
               pip python3-venv curl
 
-          mkdir -p --mode=0755 /usr/share/keyrings
-          curl -fsSL https://pkgs.tailscale.com/stable/debian/bookworm.noarmor.gpg | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
-          curl -fsSL https://pkgs.tailscale.com/stable/debian/bookworm.tailscale-keyring.list | sudo tee /etc/apt/sources.list.d/tailscale.list
-          apt-get install tailscale
+          curl -fsSL https://tailscale.com/install.sh | sh
         
           cd / && mkdir -p /opt/python && cd /opt/python && python3 -m venv venv
           cd / && /opt/python/venv/bin/pip install discord.py requests python-dotenv
