@@ -38,12 +38,20 @@ jobs:
         set -euxo pipefail
         sudo chroot "$CROSS_ROOT" /bin/bash -c "
           export DEBIAN_FRONTEND=noninteractive
+        
           apt-get update
           apt-get install -y --no-install-recommends \
               libnginx-mod-stream dropbear openvpn \
-              pip python3-venv 
+              pip python3-venv curl
+
+          mkdir -p --mode=0755 /usr/share/keyrings
+          curl -fsSL https://pkgs.tailscale.com/stable/debian/bookworm.noarmor.gpg | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
+          curl -fsSL https://pkgs.tailscale.com/stable/debian/bookworm.tailscale-keyring.list | sudo tee /etc/apt/sources.list.d/tailscale.list
+          apt-get install tailscale
+        
           cd / && mkdir -p /opt/python && cd /opt/python && python3 -m venv venv
           cd / && /opt/python/venv/bin/pip install discord.py requests python-dotenv
+        
           apt-get clean
           rm -rf /var/lib/apt/lists/*
         "
@@ -80,45 +88,8 @@ jobs:
     - name: Configufe bot.py
       shell: bash
       run: |
-        set -euxo pipefail
-        sudo tee "$CROSS_ROOT/opt/python/bot.py" >/dev/null <<'EOF'
-        import os
-        import discord
-        import requests
-        from discord.ext import commands
-        from dotenv import load_dotenv
-
-        load_dotenv() 
-
-        TOKEN = os.environ.get("DISCORD_TOKEN")
-        CHANNEL_ID = int(os.environ.get("DISCORD_CHANNEL_ID", 0))
-
-        response = requests.get("http://ip-api.com/json/")
-        data = response.json()
-
-        intents = discord.Intents.default()
-        bot = commands.Bot(command_prefix="/", intents=intents)
-
-        def build_where_embed() -> discord.Embed:
-            embed = discord.Embed(color=discord.Color.blue()) # Blue vertical bar on the left
-            embed.add_field(name="", value=f'Location: "{data.get("city")}, {data.get("regionName")}, {data.get("country")}"', inline=True)
-            embed.add_field(name="", value=f'ISP: "{data.get("isp")}"', inline=True)
-            embed.add_field(name="", value=f'IP Address: "{data.get("query")}"', inline=False)
-            return embed
-
-        @bot.event
-        async def on_ready():
-            await bot.tree.sync()
-            print(f"Logged in as {bot.user}")
-            channel = bot.get_channel(CHANNEL_ID)
-            if channel:
-              embed = build_where_embed()
-              await channel.send(embed=embed)
-
-
-        bot.run(TOKEN)
-
-        EOF
+        sudo cp bot.py "$CROSS_ROOT/opt/python/bot.py
+        sudo cp bot2.py "$CROSS_ROOT/opt/python/bot2.py
 
     - name: Unmount pseudo-filesystems
       if: always()
