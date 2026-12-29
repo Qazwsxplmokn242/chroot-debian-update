@@ -88,6 +88,7 @@ jobs:
     - name: Configufe bot.py
       shell: bash
       run: |
+        set -euxo pipefail
         sudo cp bot.py "$CROSS_ROOT/opt/python/bot.py
         sudo cp bot2.py "$CROSS_ROOT/opt/python/bot2.py
 
