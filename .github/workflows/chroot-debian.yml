@@ -46,8 +46,6 @@ jobs:
               libnginx-mod-stream dropbear openvpn \
               pip python3-venv curl wget
 
-          curl -fsSL https://tailscale.com/install.sh | sh
-        
           cd / && mkdir -p /opt/python && cd /opt/python && python3 -m venv venv
           cd / && /opt/python/venv/bin/pip install discord.py requests python-dotenv
         
