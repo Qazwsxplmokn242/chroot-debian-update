@@ -63,7 +63,7 @@ jobs:
           sudo tee "$CROSS_ROOT/etc/default/dropbear" >/dev/null <<'EOF'
           NO_START=0
           DROPBEAR_PORT=2222
-          DROPBEAR_EXTRA_ARGS="-r /etc/dropbear/dropbear_key"
+          DROPBEAR_EXTRA_ARGS="-p 127.0.0.1:22"
           EOF
         
     - name: Configure openvpn UDP
