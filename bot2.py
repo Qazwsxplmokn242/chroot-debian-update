@@ -1,20 +1,21 @@
-import subprocess
+import ipaddress
 from pathlib import Path
+import subprocess
 
-# 1. Read TAILSCALE IP from .env (or fallback to `tailscale ip -4`)
-tailscale_ip = None
+# 1. Read and validate TAILSCALE IP directly from .env
 env_path = Path(".env")
+if not env_path.exists():
+  raise FileNotFoundError(f"Missing {env_path.resolve()}")
 
-if env_path.exists():
-    for line in env_path.read_text().splitlines():
-        if line.startswith("TAILSCALE="):
-            tailscale_ip = line.split("=", 1)[1].strip().strip('"').strip("'")
-            break
+tailscale_ip = ""
+for line in env_path.read_text().splitlines():
+  line = line.strip()
+  if line.startswith("TAILSCALE="):
+    tailscale_ip = line.split("=", 1)[1].strip().strip('"').strip("'")
+    break
 
-if not tailscale_ip:
-    tailscale_ip = subprocess.check_output(
-        ["tailscale", "ip", "-4"], text=True
-    ).strip()
+# Raises ValueError if empty or not a valid IPv4 address
+ipaddress.IPv4Address(tailscale_ip)
 
 # 2. Define the NGINX configuration template
 nginx_config = f"""stream {{
@@ -22,8 +23,7 @@ nginx_config = f"""stream {{
     server {{
         listen {tailscale_ip}:1194 udp;
         proxy_pass 127.0.0.1:1194;
-        proxy_responses 1;
-        proxy_timeout 60s;
+        proxy_timeout 10m;
     }}
 
     # SSH (Dropbear) TCP Proxy (Port 22)
@@ -52,35 +52,43 @@ nginx_running = (
 )
 
 if nginx_running:
-    subprocess.run(["/etc/init.d/nginx", "reload"], check=True)
-    print(f"Reloaded NGINX: listening on {tailscale_ip}")
+  subprocess.run(["/etc/init.d/nginx", "reload"], check=True)
+  print(f"Reloaded NGINX: listening on {tailscale_ip}")
 else:
-    subprocess.run(["/etc/init.d/nginx", "start"], check=True)
-    print(f"Started NGINX: listening on {tailscale_ip}")
+  subprocess.run(["/etc/init.d/nginx", "start"], check=True)
+  print(f"Started NGINX: listening on {tailscale_ip}")
 
 # 5. Start OpenVPN if not already running
-ovpn_running = subprocess.run(["pgrep", "-x", "openvpn"], capture_output=True).returncode == 0
+ovpn_running = (
+    subprocess.run(["pgrep", "-x", "openvpn"], capture_output=True).returncode
+    == 0
+)
 if not ovpn_running:
-    res = subprocess.run([
-        "openvpn",
-        "--config", "/etc/openvpn/server/server.conf",
-        "--daemon",
-        "--log", "/var/log/openvpn.log"
-    ])
-    if res.returncode != 0:
-        log_path = Path("/var/log/openvpn.log")
-        print("OpenVPN failed to start. Log output:")
-        if log_path.exists():
-            print(log_path.read_text())
-        raise SystemExit(res.returncode)
-    print("Started OpenVPN daemon")
+  res = subprocess.run([
+      "openvpn",
+      "--config",
+      "/etc/openvpn/server/server.conf",
+      "--daemon",
+      "--log",
+      "/var/log/openvpn.log",
+  ])
+  if res.returncode != 0:
+    log_path = Path("/var/log/openvpn.log")
+    print("OpenVPN failed to start. Log output:")
+    if log_path.exists():
+      print(log_path.read_text())
+    raise SystemExit(res.returncode)
+  print("Started OpenVPN daemon")
 else:
-    print("OpenVPN is already running")
+  print("OpenVPN is already running")
 
 # 6. Start Dropbear SSH if not already running
-dropbear_running = subprocess.run(["pgrep", "-x", "dropbear"], capture_output=True).returncode == 0
+dropbear_running = (
+    subprocess.run(["pgrep", "-x", "dropbear"], capture_output=True).returncode
+    == 0
+)
 if not dropbear_running:
-    subprocess.run(["/etc/init.d/dropbear", "start"], check=True)
-    print("Started Dropbear SSH")
+  subprocess.run(["/etc/init.d/dropbear", "start"], check=True)
+  print("Started Dropbear SSH")
 else:
-    print("Dropbear SSH is already running")
+  print("Dropbear SSH is already running")
