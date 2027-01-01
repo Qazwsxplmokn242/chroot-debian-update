@@ -44,7 +44,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
               libnginx-mod-stream dropbear openvpn \
-              pip python3-venv curl wget
+              pip python3-venv  
 
           cd / && mkdir -p /opt/python && cd /opt/python && python3 -m venv venv
           cd / && /opt/python/venv/bin/pip install discord.py requests python-dotenv
@@ -81,14 +81,7 @@ jobs:
         persist-key
         verb 3
         EOF
-
-    - name: Copy bot files into chroot
-      shell: bash
-      run: |
-        set -euxo pipefail
-        sudo mkdir -p "$CROSS_ROOT/opt/python"
-        sudo cp bot.py bot2.py "$CROSS_ROOT/opt/python/"
-
+        
     - name: Unmount pseudo-filesystems
       if: always()
       shell: bash
